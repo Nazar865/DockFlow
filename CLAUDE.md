@@ -19,7 +19,10 @@ Solution: `DockFlow.slnx`. The project is at an early stage: only the empty thre
 ```bash
 dotnet build DockFlow.slnx
 dotnet test DockFlow.slnx            # no test projects yet
-dotnet run --project DockFlow.Api
+dotnet run --project DockFlow.Api --launch-profile https
+
+# Local connection string (User Secrets, never in appsettings.json)
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=dockflow;Username=postgres;Password=..." --project DockFlow.Api
 
 # Migrations (Infrastructure holds the DbContext, Api is the startup project)
 dotnet ef migrations add <Name> --project DockFlow.Infrastructure --startup-project DockFlow.Api
@@ -212,7 +215,7 @@ DockFlow.Infrastructure/
 │   ├── Repositories/          # DockRepository : IDockRepository
 │   └── Migrations/
 ├── Services/  Integrations/  BackgroundJobs/
-└── DependencyInjection.cs     # AddInfrastructure(configuration)
+└── DependencyInjection.cs     # AddInfrastructure(connectionString)
 ```
 
 No `Helpers`, `Utils` or `Managers` dumping grounds.
@@ -225,7 +228,7 @@ Controller (Api)  ->  Service (Application)  ->  Repository interface (Applicati
                                                   Repository (Infrastructure)  ->  DbContext / PostgreSQL
 ```
 
-- **Controller**: HTTP only. Calls a service. Never touches a repository or `DbContext`.
+- **Controller**: HTTP only. Calls one service method and returns `Ok(...)`. Depends only on service interfaces; no logic, no branching.
 - **Service**: business workflow. Validates, applies domain rules, calls repositories and other abstractions. Never touches EF Core or SQL.
 - **Repository**: all database calls (EF Core queries, inserts, updates). Contains no business rules.
 
@@ -298,7 +301,7 @@ public static class DockMappings
         new(dock.Id, dock.Name, dock.Capacity, dock.Status, dock.CreatedAtUtc);
 }
 
-// Api/Contracts/Mappings/DockMappings.cs
+// Api/Contracts/Mappings/DockContractMappings.cs
 public static class DockContractMappings
 {
     public static CreateDockModel ToModel(this CreateDockRequest r) => new(r.Name, r.Capacity);
@@ -313,7 +316,8 @@ public static class DockContractMappings
 ### 1. Controllers (Api)
 
 **Responsibilities:** receive HTTP requests, bind and validate route/query/body input at the HTTP level, delegate to a service, return the right status code and response DTO.
-**Not allowed:** business logic, repositories, `DbContext`, `try/catch` (errors go to the global exception handler), instantiating services manually.
+**Not allowed:** business logic, any branching (`if`/`switch`), calling anything other than a service (never a repository, an infrastructure abstraction or `DbContext`), `try/catch` (errors go to the global exception handler), building error responses, instantiating services manually.
+**A controller action is one call to a service plus `return Ok(...)`** (or `CreatedAtAction`, `NoContent`). Failures are exceptions thrown by the service and handled by the middleware.
 
 ```csharp
 [ApiController]
@@ -321,8 +325,6 @@ public static class DockContractMappings
 public sealed class DocksController(IDockService docks) : ControllerBase
 {
     [HttpGet("{id:guid}")]
-    [ProducesResponseType<DockResponse>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<DockResponse>> GetById(Guid id, CancellationToken ct)
     {
         var dock = await docks.GetByIdAsync(id, ct);   // throws NotFoundException -> 404 via global handler
@@ -330,8 +332,6 @@ public sealed class DocksController(IDockService docks) : ControllerBase
     }
 
     [HttpPost]
-    [ProducesResponseType<DockResponse>(StatusCodes.Status201Created)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<DockResponse>> Create(CreateDockRequest request, CancellationToken ct)
     {
         var dock = await docks.CreateAsync(request.ToModel(), ct);
@@ -445,7 +445,7 @@ public interface IDockRepository
 
 ### 1. Consistent Error Handling
 
-One global exception handler (`IExceptionHandler`) in `Api/Middleware` maps exceptions to `ProblemDetails`. Controllers and services do not catch exceptions just to convert them.
+One global exception handler (`IExceptionHandler`) in `Api/Middleware` maps exceptions to `ProblemDetails`. Controllers and services do not catch exceptions just to convert them. Services report failures by throwing (e.g. `NotFoundException`); controllers never check results or build error responses, they just return `Ok(...)`.
 
 | Exception (Application/Common/Exceptions) | HTTP |
 |---|---|
@@ -453,6 +453,7 @@ One global exception handler (`IExceptionHandler`) in `Api/Middleware` maps exce
 | `UnauthorizedAccessException` / forbidden | 401 / 403 |
 | `NotFoundException` | 404 |
 | `ConflictException` | 409 |
+| `ServiceUnavailableException` | 503 |
 | anything else | 500, generic message, details only in logs |
 
 ### 2. Response Format
@@ -480,7 +481,7 @@ The Application-side counterpart is `PagedResult<T>` in `Common/Models`.
 
 `AddOpenApi` is already configured in `Program.cs`.
 
-- Every public endpoint must be documented: summary, request and response types, and `[ProducesResponseType]` for every status code it can return (see the controller pattern above).
+- Every public endpoint has an XML `<summary>`. Request and response types come from the action signature (`ActionResult<TResponse>`); do not add `[ProducesResponseType]` attributes.
 - Document all route parameters and query strings.
 - Keep request and response DTOs descriptive so the generated schema is useful.
 
@@ -497,6 +498,7 @@ The Application-side counterpart is `PagedResult<T>` in `Common/Models`.
 **Don't:**
 - Business logic in controllers; database access from services or controllers.
 - Return or accept entities in the API; reuse one type across API, Application and Domain.
+- Logic, branching or error handling in controllers; calling anything but a service from a controller.
 - `try/catch` in controllers, or catch-log-rethrow in repositories.
 - Service Locator, static service access, `new` for services or repositories.
 - Magic strings or numbers; `object`/`dynamic`/unsafe casts where a real type works.
@@ -513,7 +515,7 @@ One type per file, file name equals the type name.
 | EF configuration | `<Entity>Configuration` | `DockConfiguration` |
 | Request / response | `<Action><Entity>Request`, `<Entity>Response` | `CreateDockRequest`, `DockResponse` |
 | Application model | `<Action><Entity>Model`, `<Entity>Model` | `CreateDockModel`, `DockModel` |
-| Mapping extensions | `<Entity>Mappings` | `DockMappings` |
+| Mapping extensions | `<Entity>Mappings` (Application), `<Entity>ContractMappings` (Api) | `DockMappings`, `DockContractMappings` |
 | Enum | singular noun | `DockStatus` |
 
 ## Dependency Injection and Configuration
@@ -529,20 +531,21 @@ public static IServiceCollection AddApplication(this IServiceCollection services
 }
 
 // Infrastructure/DependencyInjection.cs
-public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
 {
-    services.AddDbContext<ApplicationDbContext>(o =>
-        o.UseNpgsql(configuration.GetConnectionString("Default")));   // connection string name is illustrative
+    services.AddDbContext<ApplicationDbContext>(o => o.UseNpgsql(connectionString));
     services.AddScoped<IDockRepository, DockRepository>();
     return services;
 }
 
-// Api/Program.cs
-builder.Services.AddApplication().AddInfrastructure(builder.Configuration);
+// Api/Program.cs: reads configuration, fails fast if the connection string is missing
+var connectionString = builder.Configuration.GetConnectionString("Default")
+    ?? throw new InvalidOperationException("Connection string 'Default' is not configured.");
+builder.Services.AddApplication().AddInfrastructure(connectionString);
 ```
 
 - Constructor injection only. No Service Locator, no static service access.
-- Each layer registers its own services in its `DependencyInjection.cs` (`AddApplication()`, `AddInfrastructure(configuration)`); `Program.cs` only calls them.
+- Each layer registers its own services in its `DependencyInjection.cs` (`AddApplication()`, `AddInfrastructure(connectionString)`); `Program.cs` only calls them.
 - Grouped settings use strongly typed Options with `ValidateOnStart()`.
 - Use `TimeProvider` instead of `DateTime.UtcNow` so time is testable.
 
@@ -588,7 +591,7 @@ builder.Services.AddApplication().AddInfrastructure(builder.Configuration);
 - File-scoped namespaces. Classes `sealed` unless designed for inheritance.
 - Descriptive domain names; avoid generic `Manager`, `Processor`, `Helper`.
 - Small focused methods, shallow nesting, few parameters. No magic strings or numbers.
-- Comments explain *why*, never repeat what the code says.
+- No comments on code that reads clearly on its own. Comment only the non-obvious *why*, never what the code says.
 - Do not create an interface per class. An interface needs a real boundary, substitution or testing benefit.
 
 ## Performance Considerations
