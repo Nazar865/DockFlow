@@ -27,4 +27,11 @@ public sealed class OrdersController(IOrderService orderService) : ControllerBas
         var counts = await orderService.GetTabCountsAsync(request.ToModel(), cancellationToken);
         return Ok(counts.ToResponse());
     }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<OrderDetailResponse>> GetDetail(int id, CancellationToken cancellationToken)
+    {
+        var order = await orderService.GetDetailAsync(id, cancellationToken);
+        return Ok(order.ToResponse());
+    }
 }

@@ -1,0 +1,37 @@
+using DockFlow.Application.Domain.Enums;
+
+namespace DockFlow.Api.Contracts.Responses;
+
+public sealed record OrderDetailResponse(
+    int Id,
+    string Number,
+    OrderType Type,
+    OrderStatus Status,
+    string? Purpose,
+    string CompanyName,
+    string HubName,
+    DateTime ScheduledAtUtc,
+    string Destination,
+    OrderUserResponse CreatedBy,
+    string? CarrierName,
+    string? DriverName,
+    IReadOnlyList<string> ServiceNames,
+    string? TrailerType,
+    string? TruckNumber,
+    string? TrailerNumber,
+    string? Dock,
+    string? AssignedTo,
+    string? WarehouseNote,
+    string? NextAction,
+    DateTime? NextActionDueAtUtc,
+    bool RequiresClientAction,
+    int? ConsolidatedTrailers,
+    int CommentsCount,
+    int PhotosCount,
+    IReadOnlyList<string> Alerts,
+    IReadOnlyList<OrderReferenceResponse> References,
+    IReadOnlyList<OrderCargoResponse> Cargo,
+    IReadOnlyList<OrderOperationResponse> Operations,
+    IReadOnlyList<OrderSupplyResponse> Supplies,
+    decimal SuppliesTotal,
+    IReadOnlyList<OrderPaymentResponse> Payments);

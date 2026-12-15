@@ -54,6 +54,64 @@ public sealed class OrderRepository(ApplicationDbContext dbContext) : IOrderRepo
         return new PagedResult<OrderListItemModel>(items, total, filter.Page, filter.PageSize);
     }
 
+    public Task<OrderDetailModel?> GetDetailAsync(int id, CancellationToken cancellationToken) =>
+        dbContext.Orders
+            .AsNoTracking()
+            .Where(o => o.Id == id)
+            .Select(o => new OrderDetailModel
+            {
+                Id = o.Id,
+                Number = o.Number,
+                Type = o.Type,
+                Status = o.Status,
+                Purpose = o.Purpose,
+                CompanyName = o.Company.Name,
+                HubName = o.Hub.Name,
+                ScheduledAtUtc = o.ScheduledAtUtc,
+                Destination = o.Destination,
+                CreatedBy = new OrderUserModel(o.CreatedBy.Name, o.CreatedBy.Initials, o.CreatedBy.Role),
+                CarrierName = o.Carrier != null ? o.Carrier.Name : null,
+                DriverName = o.DriverName,
+                ServiceNames = o.ServiceNames,
+                TrailerType = o.TrailerType,
+                TruckNumber = o.TruckNumber,
+                TrailerNumber = o.TrailerNumber,
+                Dock = o.Dock,
+                AssignedTo = o.AssignedTo,
+                WarehouseNote = o.WarehouseNote,
+                NextAction = o.NextAction,
+                NextActionDueAtUtc = o.NextActionDueAtUtc,
+                RequiresClientAction = o.RequiresClientAction,
+                ConsolidatedTrailers = o.ConsolidatedTrailers,
+                CommentsCount = o.CommentsCount,
+                PhotosCount = o.PhotosCount,
+                Alerts = o.Alerts.OrderBy(a => a.Id).Select(a => a.Message).ToList(),
+                References = o.References
+                    .OrderBy(r => r.Id)
+                    .Select(r => new OrderReferenceModel(r.ReferenceNumber, r.SubNumber, r.Pallets))
+                    .ToList(),
+                Cargo = o.CargoLines
+                    .OrderBy(c => c.Id)
+                    .Select(c => new OrderCargoModel(c.UnitType.Name, c.DeclaredQuantity, c.ActualQuantity))
+                    .ToList(),
+                Operations = o.Operations
+                    .OrderBy(op => op.AppliedAtUtc)
+                    .Select(op => new OrderOperationModel(
+                        op.Name, op.IsBillable, op.TrailerNumber, op.Quantity,
+                        op.UnitType != null ? op.UnitType.Name : null,
+                        op.AppliedAtUtc, op.CommentsCount, op.PhotosCount))
+                    .ToList(),
+                Supplies = o.Supplies
+                    .OrderBy(s => s.Id)
+                    .Select(s => new OrderSupplyModel(s.Supply.Sku, s.Supply.Category, s.Quantity, s.UnitPrice))
+                    .ToList(),
+                Payments = o.Payments
+                    .OrderBy(p => p.PaidAtUtc)
+                    .Select(p => new OrderPaymentModel(p.Amount, p.InvoiceNumber, p.PaidAtUtc))
+                    .ToList()
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<OrderTabCountsModel> GetTabCountsAsync(OrderListFilterModel filter, CancellationToken cancellationToken)
     {
         var query = ApplyFilters(filter);

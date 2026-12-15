@@ -8,4 +8,6 @@ public interface IOrderService
     Task<PagedResult<OrderListItemModel>> GetListAsync(OrderListFilterModel filter, CancellationToken cancellationToken);
 
     Task<OrderTabCountsModel> GetTabCountsAsync(OrderListFilterModel filter, CancellationToken cancellationToken);
+
+    Task<OrderDetailModel> GetDetailAsync(int id, CancellationToken cancellationToken);
 }
