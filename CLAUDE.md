@@ -25,7 +25,7 @@ dotnet run --project DockFlow.Api --launch-profile https
 dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=dockflow;Username=postgres;Password=..." --project DockFlow.Api
 
 # Migrations (Infrastructure holds the DbContext, Api is the startup project)
-dotnet ef migrations add <Name> --project DockFlow.Infrastructure --startup-project DockFlow.Api
+dotnet ef migrations add <Name> --project DockFlow.Infrastructure --startup-project DockFlow.Api --output-dir Persistence/Migrations
 dotnet ef database update        --project DockFlow.Infrastructure --startup-project DockFlow.Api
 ```
 
@@ -62,7 +62,7 @@ public sealed class DockService(IDockRepository docks, INotificationService noti
 {
     public async Task<DockModel> CreateAsync(CreateDockModel model, CancellationToken ct)
     {
-        var dock = Dock.Create(model.Name);          // validation/invariants in the domain
+        var dock = new Dock { Name = model.Name };
         await docks.AddAsync(dock, ct);              // persistence in the repository
         await notifications.DockCreatedAsync(dock.Id, ct); // side effect behind an abstraction
         return DockModel.From(dock);
@@ -211,7 +211,7 @@ DockFlow.Application/
 DockFlow.Infrastructure/
 ├── Persistence/
 │   ├── ApplicationDbContext.cs
-│   ├── Configurations/        # DockConfiguration : IEntityTypeConfiguration<Dock>
+│   ├── Configurations/        # only where conventions are not enough (indexes, unique)
 │   ├── Repositories/          # DockRepository : IDockRepository
 │   └── Migrations/
 ├── Services/  Integrations/  BackgroundJobs/
@@ -361,7 +361,7 @@ public sealed class DockService(IDockRepository docks, ILogger<DockService> logg
         if (await docks.ExistsByNameAsync(model.Name, ct))
             throw new ConflictException($"Dock '{model.Name}' already exists.");
 
-        var dock = Dock.Create(model.Name, model.Capacity);   // invariants live in the entity
+        var dock = new Dock { Name = model.Name, Capacity = model.Capacity };
         await docks.AddAsync(dock, ct);
 
         logger.LogInformation("Dock {DockId} created", dock.Id);
@@ -400,7 +400,7 @@ public sealed class DockRepository(ApplicationDbContext db) : IDockRepository
 - Reads: project with `Select`, use `AsNoTracking`, avoid N+1 and loading whole collections.
 - Writes: repository methods call `SaveChangesAsync(ct)` themselves. If one operation must be atomic across several repositories, ask before introducing a unit of work.
 - Do not catch and log-and-rethrow in repositories. Let exceptions propagate to the global handler.
-- Entity configuration via `IEntityTypeConfiguration<T>` in `Persistence/Configurations` (e.g. `DockConfiguration`), not attributes on entities.
+- Rely on EF Core conventions (keys, relationships, nullability). Configure only what conventions cannot do (unique constraints, indexes) in `IEntityTypeConfiguration<T>` classes in `Persistence/Configurations`, one only for entities that need it. Global rules (decimal precision, enum-as-string) go in `ConfigureConventions` of the DbContext. No attributes on entities.
 
 ### 4. Abstractions (interfaces)
 
@@ -431,7 +431,7 @@ public interface IDockRepository
 - Static helper classes only when small and specific, named after what they do. Never a `Utils` class.
 
 ### 6. Domain model
-- Entities protect their own invariants: private setters, constructor or factory method for creation, behavior as methods. No anemic public-setter bags.
+- Entities are plain data classes with simple `{ get; set; }` properties, no constructors or guard clauses. Add a constructor, private setter or behavior method only when a concrete business rule needs protecting.
 - Use value objects and enums (real `enum` types) instead of primitives and magic strings where it adds safety.
 - Domain entities are never returned from the API.
 

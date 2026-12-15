@@ -47,6 +47,6 @@ dotnet build DockFlow.slnx
 dotnet test DockFlow.slnx
 
 # Migrations (DbContext lives in Infrastructure, Api is the startup project)
-dotnet ef migrations add <Name> --project DockFlow.Infrastructure --startup-project DockFlow.Api
+dotnet ef migrations add <Name> --project DockFlow.Infrastructure --startup-project DockFlow.Api --output-dir Persistence/Migrations
 dotnet ef database update        --project DockFlow.Infrastructure --startup-project DockFlow.Api
 ```
