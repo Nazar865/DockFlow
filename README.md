@@ -28,7 +28,7 @@ Projects: `DockFlow.Api` (HTTP), `DockFlow.Application` (business logic), `DockF
 
    In any other environment, set the environment variable `ConnectionStrings__Default`.
 
-3. **Run the API** (the first time, trust the dev HTTPS certificate: `dotnet dev-certs https --trust`):
+3. **Run the API** (the first time, trust the dev HTTPS certificate: `dotnet dev-certs https --trust`). On startup the app applies pending migrations and, if the database is empty, fills it with demo data:
 
    ```bash
    dotnet run --project DockFlow.Api --launch-profile https
