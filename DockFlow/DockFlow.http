@@ -1,6 +1,0 @@
-@DockFlow_HostAddress = http://localhost:5145
-
-GET {{DockFlow_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
