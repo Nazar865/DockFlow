@@ -1,0 +1,11 @@
+using DockFlow.Application.Common.Models;
+using DockFlow.Application.Features.Orders.Models;
+
+namespace DockFlow.Application.Features.Orders.Interfaces;
+
+public interface IOrderRepository
+{
+    Task<PagedResult<OrderListItemModel>> GetListAsync(OrderListFilterModel filter, CancellationToken cancellationToken);
+
+    Task<OrderTabCountsModel> GetTabCountsAsync(OrderListFilterModel filter, CancellationToken cancellationToken);
+}

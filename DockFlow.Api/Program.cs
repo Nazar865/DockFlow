@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using DockFlow.Api.Middleware;
 using DockFlow.Application;
 using DockFlow.Infrastructure;
@@ -12,7 +13,8 @@ builder.Services
     .AddApplication()
     .AddInfrastructure(connectionString);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

@@ -1,3 +1,5 @@
+using DockFlow.Application.Features.Orders.Interfaces;
+using DockFlow.Infrastructure.Persistence.Repositories;
 using DockFlow.Application.Features.Health.Interfaces;
 using DockFlow.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +13,7 @@ public static class DependencyInjection
     {
         services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
         services.AddScoped<IDatabaseHealthChecker, DatabaseHealthChecker>();
+        services.AddScoped<IOrderRepository, OrderRepository>();
 
         return services;
     }
