@@ -547,7 +547,7 @@ builder.Services.AddApplication().AddInfrastructure(connectionString);
 - Constructor injection only. No Service Locator, no static service access.
 - Each layer registers its own services in its `DependencyInjection.cs` (`AddApplication()`, `AddInfrastructure(connectionString)`); `Program.cs` only calls them.
 - Grouped settings use strongly typed Options with `ValidateOnStart()`.
-- Use `TimeProvider` instead of `DateTime.UtcNow` so time is testable.
+    - Use `DateTime.UtcNow` directly for the current time. No `TimeProvider` abstraction.
 
 ## Cross-Cutting Rules
 
@@ -566,6 +566,7 @@ builder.Services.AddApplication().AddInfrastructure(connectionString);
 
 ### Migrations
 - Every schema change has a migration. Review the generated file before committing.
+- The app applies pending migrations and seeds demo data (only into an empty database) on startup: `InitializeDatabaseAsync` in `Infrastructure/Persistence`.
 - Never edit a migration that was already applied. Add a new one.
 - Be explicit about destructive changes (drops, type changes) and flag them in the PR.
 
