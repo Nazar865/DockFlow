@@ -9,7 +9,15 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<Hub> Hubs => Set<Hub>();
     public DbSet<AppUser> Users => Set<AppUser>();
+    public DbSet<Carrier> Carriers => Set<Carrier>();
+    public DbSet<UnitType> UnitTypes => Set<UnitType>();
+    public DbSet<Supply> Supplies => Set<Supply>();
     public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderReference> OrderReferences => Set<OrderReference>();
+    public DbSet<OrderCargoLine> OrderCargoLines => Set<OrderCargoLine>();
+    public DbSet<OrderOperation> OrderOperations => Set<OrderOperation>();
+    public DbSet<OrderSupply> OrderSupplies => Set<OrderSupply>();
+    public DbSet<OrderAlert> OrderAlerts => Set<OrderAlert>();
     public DbSet<Payment> Payments => Set<Payment>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

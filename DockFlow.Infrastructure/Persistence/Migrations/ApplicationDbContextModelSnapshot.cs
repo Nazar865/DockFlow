@@ -64,7 +64,7 @@ namespace DockFlow.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Carrier");
+                    b.ToTable("Carriers");
                 });
 
             modelBuilder.Entity("DockFlow.Application.Domain.Entities.Company", b =>
@@ -233,7 +233,7 @@ namespace DockFlow.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("OrderAlert");
+                    b.ToTable("OrderAlerts");
                 });
 
             modelBuilder.Entity("DockFlow.Application.Domain.Entities.OrderCargoLine", b =>
@@ -262,7 +262,7 @@ namespace DockFlow.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("UnitTypeId");
 
-                    b.ToTable("OrderCargoLine");
+                    b.ToTable("OrderCargoLines");
                 });
 
             modelBuilder.Entity("DockFlow.Application.Domain.Entities.OrderOperation", b =>
@@ -307,7 +307,7 @@ namespace DockFlow.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("UnitTypeId");
 
-                    b.ToTable("OrderOperation");
+                    b.ToTable("OrderOperations");
                 });
 
             modelBuilder.Entity("DockFlow.Application.Domain.Entities.OrderReference", b =>
@@ -335,7 +335,7 @@ namespace DockFlow.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("OrderReference");
+                    b.ToTable("OrderReferences");
                 });
 
             modelBuilder.Entity("DockFlow.Application.Domain.Entities.OrderSupply", b =>
@@ -365,7 +365,7 @@ namespace DockFlow.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SupplyId");
 
-                    b.ToTable("OrderSupply");
+                    b.ToTable("OrderSupplies");
                 });
 
             modelBuilder.Entity("DockFlow.Application.Domain.Entities.Payment", b =>
@@ -415,7 +415,7 @@ namespace DockFlow.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Supply");
+                    b.ToTable("Supplies");
                 });
 
             modelBuilder.Entity("DockFlow.Application.Domain.Entities.UnitType", b =>
@@ -435,7 +435,7 @@ namespace DockFlow.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("UnitType");
+                    b.ToTable("UnitTypes");
                 });
 
             modelBuilder.Entity("DockFlow.Application.Domain.Entities.Order", b =>
