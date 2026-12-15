@@ -1,3 +1,4 @@
+using DockFlow.Application.Common.Exceptions;
 using DockFlow.Application.Common.Models;
 using DockFlow.Application.Features.Orders.Interfaces;
 using DockFlow.Application.Features.Orders.Models;
@@ -14,6 +15,10 @@ public sealed class OrderService(IOrderRepository orderRepository) : IOrderServi
 
     public Task<OrderTabCountsModel> GetTabCountsAsync(OrderListFilterModel filter, CancellationToken cancellationToken) =>
         orderRepository.GetTabCountsAsync(Normalize(filter), cancellationToken);
+
+    public async Task<OrderDetailModel> GetDetailAsync(int id, CancellationToken cancellationToken) =>
+        await orderRepository.GetDetailAsync(id, cancellationToken)
+        ?? throw new NotFoundException("Order", id);
 
     private static OrderListFilterModel Normalize(OrderListFilterModel filter) =>
         filter with
