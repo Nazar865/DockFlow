@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="DockFlow.Api/DockFlow.Api.csproj" />
+  <Project Path="DockFlow.Application/DockFlow.Application.csproj" />
+  <Project Path="DockFlow.Infrastructure/DockFlow.Infrastructure.csproj" />
+</Solution>
