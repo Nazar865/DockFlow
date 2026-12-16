@@ -19,6 +19,19 @@ public sealed class OrdersController(IOrderService orderService) : ControllerBas
         return Ok(result.ToResponse());
     }
 
+    /// <summary>
+    /// Most recently created orders, newest first. Drafts are excluded.
+    /// </summary>
+    /// <param name="count">How many orders to return (1-50).</param>
+    [HttpGet("recent")]
+    public async Task<ActionResult<IReadOnlyList<OrderListItemResponse>>> GetRecent(
+        [FromQuery] int count = 4,
+        CancellationToken cancellationToken = default)
+    {
+        var orders = await orderService.GetRecentAsync(count, cancellationToken);
+        return Ok(orders.Select(o => o.ToResponse()).ToList());
+    }
+
     [HttpGet("counts")]
     public async Task<ActionResult<OrderTabCountsResponse>> GetTabCounts(
         [FromQuery] OrderListRequest request,

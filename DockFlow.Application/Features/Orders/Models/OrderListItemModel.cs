@@ -24,4 +24,6 @@ public sealed class OrderListItemModel
     public string? AlertMessage { get; set; }
     public int CommentsCount { get; set; }
     public int PhotosCount { get; set; }
+    public decimal? LastPaymentAmount { get; set; }
+    public string? LastInvoiceNumber { get; set; }
 }

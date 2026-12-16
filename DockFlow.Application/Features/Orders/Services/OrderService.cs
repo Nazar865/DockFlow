@@ -13,6 +13,9 @@ public sealed class OrderService(IOrderRepository orderRepository) : IOrderServi
     public Task<PagedResult<OrderListItemModel>> GetListAsync(OrderListFilterModel filter, CancellationToken cancellationToken) =>
         orderRepository.GetListAsync(Normalize(filter), cancellationToken);
 
+    public Task<IReadOnlyList<OrderListItemModel>> GetRecentAsync(int count, CancellationToken cancellationToken) =>
+        orderRepository.GetRecentAsync(Math.Clamp(count, 1, MaxPageSize), cancellationToken);
+
     public Task<OrderTabCountsModel> GetTabCountsAsync(OrderListFilterModel filter, CancellationToken cancellationToken) =>
         orderRepository.GetTabCountsAsync(Normalize(filter), cancellationToken);
 

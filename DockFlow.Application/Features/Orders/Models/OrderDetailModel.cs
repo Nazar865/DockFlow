@@ -11,10 +11,12 @@ public sealed class OrderDetailModel
     public string? Purpose { get; set; }
     public string CompanyName { get; set; } = string.Empty;
     public string HubName { get; set; } = string.Empty;
+    public string HubProvince { get; set; } = string.Empty;
     public DateTime ScheduledAtUtc { get; set; }
     public string Destination { get; set; } = string.Empty;
     public OrderUserModel CreatedBy { get; set; } = null!;
     public string? CarrierName { get; set; }
+    public string? CarrierPhone { get; set; }
     public string? DriverName { get; set; }
     public string[] ServiceNames { get; set; } = [];
     public string? TrailerType { get; set; }

@@ -8,4 +8,5 @@ public sealed record OrderOperationResponse(
     string? UnitTypeName,
     DateTime AppliedAtUtc,
     int CommentsCount,
-    int PhotosCount);
+    int PhotosCount,
+    string? UnitDimensions);

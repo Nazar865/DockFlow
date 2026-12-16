@@ -213,6 +213,7 @@ public sealed class DatabaseSeeder(ApplicationDbContext db)
             "Montreal, QC", l.Markham, l.Users[3], l, l.Schneider);
         awaitingPickupTime.NextAction = "Confirm pickup time";
         awaitingPickupTime.RequiresClientAction = true;
+        awaitingPickupTime.CreatedAtUtc = now.AddDays(-1);
         AddReferences(awaitingPickupTime, ("REF-1014", 8), ("REF-1015", 8));
         awaitingPickupTime.CargoLines.Add(new OrderCargoLine { UnitType = l.Standard, DeclaredQuantity = 14 });
         awaitingPickupTime.CargoLines.Add(new OrderCargoLine { UnitType = l.Xl, DeclaredQuantity = 2 });
@@ -222,6 +223,7 @@ public sealed class DatabaseSeeder(ApplicationDbContext db)
             "FR001692", OrderType.CrossDock, OrderStatus.New, today.AddDays(2).AddHours(12),
             "Chicago, IL", l.Toronto, l.Users[1], l, l.SelfPickup);
         upcoming.NextAction = "Waiting for truck";
+        upcoming.CreatedAtUtc = now.AddHours(-5);
         upcoming.References.Add(new OrderReference { ReferenceNumber = "REF-1016" });
         upcoming.CargoLines.Add(new OrderCargoLine { UnitType = l.Standard, DeclaredQuantity = 9 });
         orders.Add(upcoming);
@@ -310,6 +312,7 @@ public sealed class DatabaseSeeder(ApplicationDbContext db)
             Number = number,
             Type = type,
             Status = status,
+            CreatedAtUtc = scheduledAtUtc.AddDays(-10),
             ScheduledAtUtc = scheduledAtUtc,
             Destination = destination,
             Hub = hub,

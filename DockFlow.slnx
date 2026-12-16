@@ -2,4 +2,5 @@
   <Project Path="DockFlow.Api/DockFlow.Api.csproj" />
   <Project Path="DockFlow.Application/DockFlow.Application.csproj" />
   <Project Path="DockFlow.Infrastructure/DockFlow.Infrastructure.csproj" />
+  <Project Path="DockFlow.Tests/DockFlow.Tests.csproj" />
 </Solution>

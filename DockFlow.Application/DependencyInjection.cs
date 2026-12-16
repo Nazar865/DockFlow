@@ -1,3 +1,5 @@
+using DockFlow.Application.Features.Dashboard.Interfaces;
+using DockFlow.Application.Features.Dashboard.Services;
 using DockFlow.Application.Features.Hubs.Interfaces;
 using DockFlow.Application.Features.Hubs.Services;
 using DockFlow.Application.Features.Orders.Interfaces;
@@ -13,6 +15,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<IHealthService, HealthService>();
+        services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IHubService, HubService>();
         services.AddScoped<IOrderService, OrderService>();
 
