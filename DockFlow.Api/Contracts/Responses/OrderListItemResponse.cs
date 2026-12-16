@@ -22,4 +22,6 @@ public sealed record OrderListItemResponse(
     bool RequiresClientAction,
     string? AlertMessage,
     int CommentsCount,
-    int PhotosCount);
+    int PhotosCount,
+    decimal? LastPaymentAmount,
+    string? LastInvoiceNumber);

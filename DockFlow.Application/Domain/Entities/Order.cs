@@ -9,6 +9,7 @@ public sealed class Order
     public OrderType Type { get; set; }
     public OrderStatus Status { get; set; }
     public string? Purpose { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
     public DateTime ScheduledAtUtc { get; set; }
     public string Destination { get; set; } = null!;
 

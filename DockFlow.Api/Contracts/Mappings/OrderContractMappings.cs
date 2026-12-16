@@ -25,10 +25,12 @@ public static class OrderContractMappings
             model.Purpose,
             model.CompanyName,
             model.HubName,
+            model.HubProvince,
             model.ScheduledAtUtc,
             model.Destination,
             new OrderUserResponse(model.CreatedBy.Name, model.CreatedBy.Initials, model.CreatedBy.Role),
             model.CarrierName,
+            model.CarrierPhone,
             model.DriverName,
             model.ServiceNames,
             model.TrailerType,
@@ -45,14 +47,14 @@ public static class OrderContractMappings
             model.PhotosCount,
             model.Alerts,
             model.References.Select(r => new OrderReferenceResponse(r.ReferenceNumber, r.SubNumber, r.Pallets)).ToList(),
-            model.Cargo.Select(c => new OrderCargoResponse(c.UnitTypeName, c.DeclaredQuantity, c.ActualQuantity)).ToList(),
+            model.Cargo.Select(c => new OrderCargoResponse(c.UnitTypeName, c.DeclaredQuantity, c.ActualQuantity, c.UnitDimensions)).ToList(),
             model.Operations.Select(o => new OrderOperationResponse(
-                o.Name, o.IsBillable, o.TrailerNumber, o.Quantity, o.UnitTypeName, o.AppliedAtUtc, o.CommentsCount, o.PhotosCount)).ToList(),
+                o.Name, o.IsBillable, o.TrailerNumber, o.Quantity, o.UnitTypeName, o.AppliedAtUtc, o.CommentsCount, o.PhotosCount, o.UnitDimensions)).ToList(),
             model.Supplies.Select(s => new OrderSupplyResponse(s.Sku, s.Category, s.Quantity, s.UnitPrice, s.Total)).ToList(),
             model.Supplies.Sum(s => s.Total),
             model.Payments.Select(p => new OrderPaymentResponse(p.Amount, p.InvoiceNumber, p.PaidAtUtc)).ToList());
 
-    private static OrderListItemResponse ToResponse(OrderListItemModel model) =>
+    public static OrderListItemResponse ToResponse(this OrderListItemModel model) =>
         new(
             model.Id,
             model.Number,
@@ -67,11 +69,13 @@ public static class OrderContractMappings
             model.ConsolidatedTrailers,
             new OrderUserResponse(model.CreatedBy.Name, model.CreatedBy.Initials, model.CreatedBy.Role),
             model.References.Select(r => new OrderReferenceResponse(r.ReferenceNumber, r.SubNumber, r.Pallets)).ToList(),
-            model.Cargo.Select(c => new OrderCargoResponse(c.UnitTypeName, c.DeclaredQuantity, c.ActualQuantity)).ToList(),
+            model.Cargo.Select(c => new OrderCargoResponse(c.UnitTypeName, c.DeclaredQuantity, c.ActualQuantity, c.UnitDimensions)).ToList(),
             model.NextAction,
             model.NextActionDueAtUtc,
             model.RequiresClientAction,
             model.AlertMessage,
             model.CommentsCount,
-            model.PhotosCount);
+            model.PhotosCount,
+            model.LastPaymentAmount,
+            model.LastInvoiceNumber);
 }
