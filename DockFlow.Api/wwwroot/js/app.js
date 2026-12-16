@@ -15,6 +15,21 @@ const DEMO_TITLE = 'Not available in this demo';
 const demoButton = (label, cls = 'btn-secondary', style = '') =>
   `<button type="button" class="btn ${cls} demo-only" title="${DEMO_TITLE}"${style ? ` style="${style}"` : ''}>${label}</button>`;
 
+let demoToastTimer;
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.demo-only')) return;
+  let toast = document.querySelector('.demo-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'demo-toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = DEMO_TITLE;
+  toast.classList.add('visible');
+  clearTimeout(demoToastTimer);
+  demoToastTimer = setTimeout(() => toast.classList.remove('visible'), 1800);
+});
+
 const dayMonth = (iso) =>
   new Date(iso).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' });
 
